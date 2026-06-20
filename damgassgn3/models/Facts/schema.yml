@@ -1,0 +1,158 @@
+version: 2
+
+models:
+
+  - name: fact_usage
+    description: "Grain: one row per account × service × region × day"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - date_key
+            - account_key
+            - service_key
+            - region_key
+            - usage_type
+    columns:
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_time')
+              field: date_key
+      - name: account_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_account')
+              field: account_key
+      - name: service_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_service')
+              field: service_key
+      - name: region_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_region')
+              field: region_key
+      - name: usage_qty
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: blended_cost
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: unblended_cost
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: effective_cost
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+
+  - name: fact_perf
+    description: "Grain: one row per resource × metric × hour"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - hour_key
+            - account_key
+            - instance_key
+            - metric_name
+    columns:
+      - name: hour_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_time')
+              field: date_key
+      - name: account_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_account')
+              field: account_key
+      - name: region_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_region')
+              field: region_key
+      - name: instance_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_instance')
+              field: instance_key
+      - name: metric_name
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['CPUUtilization', 'MemoryUtilization',
+                       'NetworkIn', 'NetworkOut',
+                       'DiskReadOps', 'DiskWriteOps']
+      - name: p50
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: p95
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: p99
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: avg_v
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+
+  - name: fact_billing
+    description: "Grain: one invoice line item. invoice_no is a degenerate dimension."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - invoice_date_key
+            - account_key
+            - service_key
+            - invoice_no
+    columns:
+      - name: invoice_date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_time')
+              field: date_key
+      - name: account_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_account')
+              field: account_key
+      - name: service_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_service')
+              field: service_key
+      - name: invoice_no
+        tests:
+          - not_null
+      - name: line_amount
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "> 0"

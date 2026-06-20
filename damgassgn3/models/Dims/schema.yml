@@ -1,0 +1,117 @@
+version: 2
+
+models:
+
+  - name: dim_time
+    description: "Calendar dimension"
+    columns:
+      - name: date_key
+        tests:
+          - unique
+          - not_null
+      - name: date
+        tests:
+          - not_null
+      - name: month
+        tests:
+          - not_null
+      - name: quarter
+        tests:
+          - not_null
+      - name: year
+        tests:
+          - not_null
+      - name: is_month_end
+        tests:
+          - not_null
+
+  - name: dim_account
+    description: "SCD Type 2"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - account_id
+            - effective_from
+    columns:
+      - name: account_key
+        tests:
+          - unique
+          - not_null
+      - name: account_id
+        tests:
+          - not_null
+      - name: is_current
+        tests:
+          - not_null
+
+  - name: dim_service
+    columns:
+      - name: service_key
+        tests:
+          - unique
+          - not_null
+      - name: aws_service_name
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_region
+    columns:
+      - name: region_key
+        tests:
+          - unique
+          - not_null
+      - name: region_code
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_instance
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - instance_id
+            - effective_from
+    columns:
+      - name: instance_key
+        tests:
+          - unique
+          - not_null
+      - name: instance_id
+        tests:
+          - not_null
+      - name: is_current
+        tests:
+          - not_null
+
+  - name: dim_tag
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - tag_name
+            - tag_value
+    columns:
+      - name: tag_key
+        tests:
+          - unique
+          - not_null
+
+  - name: bridge_resource_tag
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - resource_key
+            - tag_key
+    columns:
+      - name: resource_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_instance')
+              field: instance_key
+      - name: tag_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_tag')
+              field: tag_key

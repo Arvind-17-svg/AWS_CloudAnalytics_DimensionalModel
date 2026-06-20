@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: aws_dw
+    description: "AWS cloud analytics raw source tables in Databricks Delta Lake"
+    schema: aws_dw
+    tables:
+      - name: dim_time
+        description: "Raw calendar dimension"
+      - name: dim_account
+        description: "Raw account dimension — SCD2"
+      - name: dim_service
+        description: "Raw service dimension — SCD1"
+      - name: dim_region
+        description: "Raw region dimension — SCD1"
+      - name: dim_instance
+        description: "Raw instance dimension — SCD2"
+      - name: dim_tag
+        description: "Raw tag dimension"
+      - name: bridge_resource_tag
+        description: "Raw resource-tag bridge"
+      - name: fact_usage
+        description: "Raw usage fact"
+      - name: fact_perf
+        description: "Raw performance fact"
+      - name: fact_billing
+        description: "Raw billing fact"
